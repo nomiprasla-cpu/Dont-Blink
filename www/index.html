@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#17122b" />
+  <meta name="description" content="A mobile staring-contest game. Outstare hyper-realistic rival eyes without blinking or looking away." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Don't Blink" />
+  <title>Don't Blink</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./fonts/fonts.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar">
+      <h1 class="brand">DON'T BLINK</h1>
+      <div class="topbar-actions">
+        <button id="best-btn" class="pill-btn" type="button" aria-label="Open high scores">
+          Normal best · --.--s
+        </button>
+        <button id="sound-btn" class="icon-btn" type="button" aria-label="Toggle sound" aria-pressed="true">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="stage" class="stage">
+      <canvas id="eyes-canvas" aria-label="Rival eyes"></canvas>
+
+      <div id="countdown-overlay" class="stage-overlay hidden" aria-live="assertive">
+        <div id="countdown-num" class="countdown-num">3</div>
+      </div>
+
+      <div id="result-overlay" class="stage-overlay hidden" role="status" aria-live="polite">
+        <div class="result-card">
+          <div id="result-reason" class="result-reason">You blinked</div>
+          <div id="result-time" class="result-time">0.00s</div>
+          <div id="result-rank" class="result-rank">New high score!</div>
+          <button id="again-btn" class="primary-btn result-btn" type="button">Ready Again</button>
+        </div>
+      </div>
+
+      <div id="camera-error" class="stage-overlay hidden" role="alert">
+        <div class="error-card">
+          <h2 class="error-title">Camera Needed</h2>
+          <p id="camera-error-msg" class="error-msg">
+            Allow front camera access to start the staring contest.
+          </p>
+          <button id="retry-cam-btn" class="primary-btn" type="button">Enable Camera</button>
+        </div>
+      </div>
+    </main>
+
+    <section class="hud-bar" aria-label="Camera and timer">
+      <div class="cam-frame" id="cam-frame">
+        <video id="cam-video" playsinline muted autoplay></video>
+      </div>
+      <div class="hud-readout">
+        <div id="timer" class="timer">00.00s</div>
+        <div id="status-line" class="status-line">Starting camera…</div>
+        <div id="hint-line" class="hint-line"></div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Game controls">
+      <div class="segmented" id="level-picker" role="radiogroup" aria-label="Difficulty level">
+        <button type="button" class="seg-btn" data-level="easy" role="radio" aria-checked="false">Easy</button>
+        <button type="button" class="seg-btn active" data-level="normal" role="radio" aria-checked="true">Normal</button>
+        <button type="button" class="seg-btn" data-level="hard" role="radio" aria-checked="false">Hard</button>
+      </div>
+
+      <div class="controls-row">
+        <button id="distract-toggle" class="toggle-btn active" type="button" aria-pressed="true">
+          <span class="toggle-label">Distractions</span>
+          <span class="toggle-pill" aria-hidden="true">ON</span>
+        </button>
+        <button id="eyes-btn" class="secondary-btn" type="button">Change eyes</button>
+      </div>
+
+      <button id="start-btn" class="primary-btn start-btn" type="button" disabled>Start</button>
+    </section>
+  </div>
+
+  <div id="distraction-layer" class="distraction-layer" aria-hidden="true"></div>
+
+  <!-- Change Eyes Bottom Sheet -->
+  <div id="eyes-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="eyes-sheet-title">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 id="eyes-sheet-title" class="sheet-title">Change Eyes</h2>
+        <button id="eyes-close-btn" class="sheet-close" type="button" aria-label="Close">Done</button>
+      </div>
+      <div class="sheet-body">
+        <div class="picker-group">
+          <div class="picker-label">Species</div>
+          <div id="species-swatches" class="swatch-grid"></div>
+        </div>
+        <div id="human-options">
+          <div class="picker-group">
+            <div class="picker-label">Iris Color</div>
+            <div id="color-swatches" class="swatch-grid"></div>
+          </div>
+          <div class="picker-group">
+            <div class="picker-label">Eye Shape</div>
+            <div id="shape-swatches" class="swatch-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- High Scores Bottom Sheet -->
+  <div id="scores-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scores-sheet-title">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 id="scores-sheet-title" class="sheet-title">Top 10 · Normal</h2>
+        <button id="scores-close-btn" class="sheet-close" type="button" aria-label="Close">Done</button>
+      </div>
+      <div class="sheet-body">
+        <ol id="scores-list" class="scores-list"></ol>
+        <div class="sheet-footer">
+          <button id="install-app-btn" class="install-link hidden" type="button">Install App</button>
+          <a href="./privacy.html" class="privacy-link">Privacy Policy (100% On-Device)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

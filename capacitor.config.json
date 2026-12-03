@@ -1,0 +1,15 @@
+{
+  "appId": "com.dontblink.stareoff",
+  "appName": "Don't Blink",
+  "webDir": "www",
+  "backgroundColor": "#17122b",
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "scrollEnabled": false
+  },
+  "android": {
+    "backgroundColor": "#17122b",
+    "allowMixedContent": false
+  }
+}

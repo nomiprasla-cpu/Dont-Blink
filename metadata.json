@@ -1,0 +1,6 @@
+{
+  "name": "Don't Blink",
+  "description": "A mobile staring-contest game using on-device MediaPipe blink and gaze detection against procedural hyper-realistic rival eyes.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

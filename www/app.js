@@ -3,7 +3,8 @@ import {
   createEyes,
   HUMAN_COLORS,
   HUMAN_SHAPES,
-  SPECIES_LIST
+  SPECIES_LIST,
+  VIEW_LIST
 } from './eyes.js';
 import { createDistractions } from './distractions.js';
 
@@ -47,6 +48,7 @@ const retryCamBtn = document.getElementById('retry-cam-btn');
 
 const eyesSheet = document.getElementById('eyes-sheet');
 const eyesCloseBtn = document.getElementById('eyes-close-btn');
+const viewSwatches = document.getElementById('view-swatches');
 const speciesSwatches = document.getElementById('species-swatches');
 const colorSwatches = document.getElementById('color-swatches');
 const shapeSwatches = document.getElementById('shape-swatches');
@@ -155,10 +157,11 @@ function loadLookConfig() {
     return {
       species: SPECIES_LIST.includes(parsed.species) ? parsed.species : 'human',
       color: HUMAN_COLORS.includes(parsed.color) ? parsed.color : 'amber',
-      shape: HUMAN_SHAPES.includes(parsed.shape) ? parsed.shape : 'almond'
+      shape: HUMAN_SHAPES.includes(parsed.shape) ? parsed.shape : 'almond',
+      view: VIEW_LIST.includes(parsed.view) ? parsed.view : 'character'
     };
   } catch {
-    return { species: 'human', color: 'amber', shape: 'almond' };
+    return { species: 'human', color: 'amber', shape: 'almond', view: 'character' };
   }
 }
 
@@ -628,14 +631,39 @@ function buildEyeSwatches() {
   for (const inst of swatchInstances) inst.destroy();
   swatchInstances.length = 0;
 
+  const VIEW_LABELS = { character: 'Character', eyes: 'Close-up' };
+  viewSwatches.innerHTML = '';
+  for (const v of VIEW_LIST) {
+    const card = makeSwatchCard(
+      VIEW_LABELS[v] || v,
+      { ...lookConfig, view: v },
+      () => {
+        if (lookConfig.view === v) return;
+        lookConfig.view = v;
+        saveLookConfig();
+        eyes.setConfig(lookConfig);
+        buildEyeSwatches();
+      },
+      { character: v === 'character', tall: true }
+    );
+    card.dataset.view = v;
+    viewSwatches.appendChild(card);
+  }
+
+  const characterView = lookConfig.view === 'character';
   speciesSwatches.innerHTML = '';
   for (const sp of SPECIES_LIST) {
-    const card = makeSwatchCard(sp, { species: sp, color: lookConfig.color, shape: lookConfig.shape }, () => {
-      lookConfig.species = sp;
-      saveLookConfig();
-      eyes.setConfig(lookConfig);
-      syncEyePickerState();
-    });
+    const card = makeSwatchCard(
+      sp,
+      { species: sp, color: lookConfig.color, shape: lookConfig.shape },
+      () => {
+        lookConfig.species = sp;
+        saveLookConfig();
+        eyes.setConfig(lookConfig);
+        syncEyePickerState();
+      },
+      { character: characterView, tall: characterView }
+    );
     card.dataset.species = sp;
     speciesSwatches.appendChild(card);
   }
@@ -669,21 +697,26 @@ function buildEyeSwatches() {
   syncEyePickerState();
 }
 
-function makeSwatchCard(label, cfg, onClick) {
+function makeSwatchCard(label, cfg, onClick, opts = {}) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'swatch-card';
   const c = document.createElement('canvas');
-  c.className = 'swatch-canvas';
+  c.className = opts.tall ? 'swatch-canvas tall' : 'swatch-canvas';
   c.width = 120;
-  c.height = 88;
+  c.height = opts.tall ? 132 : 88;
   const span = document.createElement('span');
   span.textContent = label;
   btn.appendChild(c);
   btn.appendChild(span);
   btn.addEventListener('click', onClick);
 
-  const preview = createEyes(c, { single: true, noVignette: true, staticMode: true });
+  const preview = createEyes(c, {
+    single: true,
+    noVignette: true,
+    staticMode: true,
+    character: Boolean(opts.character)
+  });
   preview.setConfig(cfg);
   preview.renderNow();
   swatchInstances.push(preview);
@@ -692,6 +725,9 @@ function makeSwatchCard(label, cfg, onClick) {
 }
 
 function syncEyePickerState() {
+  for (const el of viewSwatches.children) {
+    el.classList.toggle('active', el.dataset.view === lookConfig.view);
+  }
   for (const el of speciesSwatches.children) {
     el.classList.toggle('active', el.dataset.species === lookConfig.species);
   }

@@ -726,6 +726,10 @@ button:disabled {
   display: block;
 }
 
+.swatch-canvas.tall {
+  height: 66px;
+}
+
 .scores-list {
   margin: 0;
   padding: 0;

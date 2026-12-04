@@ -43,7 +43,7 @@
     </header>
 
     <main id="stage" class="stage">
-      <canvas id="eyes-canvas" aria-label="Rival eyes"></canvas>
+      <canvas id="eyes-canvas" aria-label="Rival character"></canvas>
 
       <div id="countdown-overlay" class="stage-overlay hidden" aria-live="assertive">
         <div id="countdown-num" class="countdown-num">3</div>
@@ -92,7 +92,7 @@
           <span class="toggle-label">Distractions</span>
           <span class="toggle-pill" aria-hidden="true">ON</span>
         </button>
-        <button id="eyes-btn" class="secondary-btn" type="button">Change eyes</button>
+        <button id="eyes-btn" class="secondary-btn" type="button">Change rival</button>
       </div>
 
       <button id="start-btn" class="primary-btn start-btn" type="button" disabled>Start</button>
@@ -105,10 +105,14 @@
   <div id="eyes-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="eyes-sheet-title">
     <div class="sheet">
       <div class="sheet-header">
-        <h2 id="eyes-sheet-title" class="sheet-title">Change Eyes</h2>
+        <h2 id="eyes-sheet-title" class="sheet-title">Change Rival</h2>
         <button id="eyes-close-btn" class="sheet-close" type="button" aria-label="Close">Done</button>
       </div>
       <div class="sheet-body">
+        <div class="picker-group">
+          <div class="picker-label">Style</div>
+          <div id="view-swatches" class="swatch-grid"></div>
+        </div>
         <div class="picker-group">
           <div class="picker-label">Species</div>
           <div id="species-swatches" class="swatch-grid"></div>
